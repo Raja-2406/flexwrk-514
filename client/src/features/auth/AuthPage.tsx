@@ -20,6 +20,8 @@ export function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const { user, profile, refreshProfile } = useAuthStore();
   const navigate = useNavigate();
@@ -75,17 +77,33 @@ export function AuthPage() {
   };
 
   const handleGoogleAuth = async () => {
+    setAuthError(null);
     if (!isSupabaseConfigured) {
       toast.error('Please configure Supabase environment variables first.');
       return;
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/onboarding`,
-      },
-    });
-    if (error) toast.error(error.message);
+    setGoogleLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/onboarding`,
+        },
+      });
+      if (error) {
+        const friendly = error.message.toLowerCase().includes('provider')
+          ? 'Google OAuth is not enabled in Supabase yet. Enable it under Supabase → Authentication → Sign In / Providers → Google.'
+          : error.message;
+        setAuthError(friendly);
+        toast.error(friendly);
+        setGoogleLoading(false);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+      setAuthError(msg);
+      toast.error(msg);
+      setGoogleLoading(false);
+    }
   };
 
   return (
@@ -215,9 +233,22 @@ export function AuthPage() {
               </div>
             </div>
 
-            <Button type="button" variant="outline" className="w-full" onClick={handleGoogleAuth}>
-              Google OAuth
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={googleLoading}
+              onClick={handleGoogleAuth}
+            >
+              {googleLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Continue with Google
             </Button>
+
+            {authError && (
+              <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {authError}
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>

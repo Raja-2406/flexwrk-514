@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Briefcase, Code2, Loader2, ShieldCheck } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -6,6 +6,7 @@ import { SkillTagInput } from '@/components/shared/SkillTagInput';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { FREELANCE_CATEGORIES } from '@/lib/constants';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -13,7 +14,7 @@ import { useAuthStore } from '@/stores/authStore';
 import type { ExperienceLevel, UserRole } from '@/types';
 
 export function OnboardingPage() {
-  const { user, profile, freelancerProfile, clientProfile, refreshProfile } = useAuthStore();
+  const { user, profile, freelancerProfile, clientProfile, loading, refreshProfile } = useAuthStore();
   const navigate = useNavigate();
 
   const [role, setRole] = useState<UserRole>(profile?.role || 'freelancer');
@@ -38,6 +39,21 @@ export function OnboardingPage() {
   const [website, setWebsite] = useState(clientProfile?.website || '');
 
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (profile?.role) setRole(profile.role);
+    const nameFromAuth = profile?.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name;
+    if (nameFromAuth && !fullName) setFullName(nameFromAuth);
+  }, [profile, user, fullName]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-16">
+        <Skeleton className="h-10 w-64 mx-auto" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
 
   if (!user) return <Navigate to="/auth" replace />;
   if (profile?.onboarding_completed) {
