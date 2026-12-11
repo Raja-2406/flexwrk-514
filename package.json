@@ -1,35 +1,14 @@
 {
-  "name": "freelancing-platform",
+  "name": "flexwrk-monorepo",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "version": "2.0.0",
+  "description": "FlexWrk 2.0 Freelance Marketplace (React + Vite + TypeScript / Node.js + Express / Supabase PostgreSQL)",
   "scripts": {
-    "start": "vite",
-    "dev": "vite",
-    "build": "vite build",
-    "test" :"react-scripts test",
-    "eject": "react-scripts eject",
-    "lint": "eslint .",
-    "preview": "vite preview"
-
-  }
-  ,
-  "dependencies": {
-    "firebase": "^12.3.0",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "react-icons": "^5.5.0",
-    "react-router-dom": "^7.9.3"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.36.0",
-    "@types/react": "^19.1.16",
-    "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.0.4",
-    "eslint": "^9.36.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.22",
-    "globals": "^16.4.0",
-    "vite": "^7.1.7"
+    "install:all": "npm --prefix client install && npm --prefix server install",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "lint": "npm --prefix client run lint && npm --prefix server run typecheck",
+    "test": "npm --prefix server test && npm --prefix client test"
   }
 }
