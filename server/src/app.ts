@@ -18,7 +18,11 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          origin.endsWith('.onrender.com')
+        ) {
           callback(null, true);
         } else {
           callback(new Error('CORS policy blocked this origin.'));
