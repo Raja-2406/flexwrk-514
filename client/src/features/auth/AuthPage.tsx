@@ -35,8 +35,11 @@ export function AuthPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setAuthError(null);
     if (!isSupabaseConfigured) {
-      toast.error('Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in client/.env first.');
+      const msg = 'Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY first.';
+      setAuthError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -60,6 +63,9 @@ export function AuthPage() {
           toast.success('Account created! Let us finish your profile.');
           navigate('/onboarding');
         } else {
+          const info =
+            'Account created! Check your inbox for the confirmation link before signing in (or disable "Confirm email" in Supabase Auth Providers for testing).';
+          setAuthError(info);
           toast.success('Check your email to confirm your account, then sign in.');
           setMode('signin');
         }
@@ -70,7 +76,12 @@ export function AuthPage() {
         toast.success('Welcome back to FlexWrk!');
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Authentication failed.');
+      const raw = err instanceof Error ? err.message : 'Authentication failed.';
+      const friendly = raw.toLowerCase().includes('email not confirmed')
+        ? 'Email not confirmed yet. Click the confirmation link in your email, or confirm the user / disable "Confirm email" in Supabase → Authentication.'
+        : raw;
+      setAuthError(friendly);
+      toast.error(friendly);
     } finally {
       setSubmitting(false);
     }
